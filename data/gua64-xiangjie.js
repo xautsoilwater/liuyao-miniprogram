@@ -7,6 +7,7 @@ const { getGuaCi } = require('./guaci')
 const { getBaihua } = require('./gua64-baihua')
 const { getMojia } = require('./gua64-mojia')
 const { getXiaoxiang, buildYaoSageLine, enrichYaoTip } = require('./gua64-xiaoxiang')
+const { getYaoDetail, YAO_POS_HINT } = require('./gua64-yao-detail')
 
 const STAGE = ['本宫', '一世', '二世', '三世', '四世', '五世', '游魂', '归魂']
 const YAO_POS = ['初', '二', '三', '四', '五', '上']
@@ -47,7 +48,11 @@ function buildGuaRecords() {
       const bh = getBaihua(alias) || getBaihua(meta.name) || null
       const mojia = getMojia(alias) || getMojia(meta.name) || null
       const yaoYiRaw = (bh && bh.yao) || YAO_YI[alias] || []
-      const yaoYi = yaoYiRaw.map((line, i) => weaveSchool(line, mojia && mojia.yao && mojia.yao[i]))
+      const yaoYi = [0, 1, 2, 3, 4, 5].map((i) => {
+        const detail = getYaoDetail(alias, i) || getYaoDetail(meta.name, i)
+        if (detail) return detail
+        return weaveSchool(yaoYiRaw[i] || '', mojia && mojia.yao && mojia.yao[i])
+      })
       const shi = SHI_POS[si]
       // lines: 下→上；yaoView: 上→下（画面从上往下画六爻）
       const yaoView = lines.slice().reverse().map((v) => ({ yang: !!v }))
@@ -107,7 +112,7 @@ function blocksForGua(g, opts) {
     return tip ? (line + ' ／ ' + tip) : line
   })
   if (yaoItems.length) {
-    blocks.push(p('爻辞解释：'))
+    blocks.push(p('爻辞解释：六爻自下而上，各有人生位置。初爻起步打基础，二爻站稳立信，三爻关口慎进退，四爻近核心留余地，五爻主事守正听劝，上爻收束知止。先对照自己现在处在哪一段，再读该爻的辞意与人生指导。'))
     blocks.push(list(yaoItems))
   }
   blocks.push(p('占事要点：'))
@@ -344,11 +349,14 @@ function getGuaXiangjie(alias) {
     plainGuaci: g.guaciYi,
     plainYili: g.yili,
     plainZhan: g.zhan || [],
-    // 爻辞解释：原文+白话+圣言连写，一行通顺、不拆块
+    yaoPosHint: YAO_POS_HINT.slice(),
+    // 爻辞解释：原文+详解+圣言连写，一行通顺、不拆块
     plainYao: yaoBoard.map((row) => {
       const classic = row.classic || row.classicFull || ''
       const xx = getXiaoxiang(g.alias, row.lineIndex)
-      let tip = cleanYaoExplain(row.tip, row.posLabel, classic)
+      const detail = getYaoDetail(g.alias, row.lineIndex)
+      let tip = detail || cleanYaoExplain(row.tip, row.posLabel, classic)
+      tip = dropClassicEcho(tip, classic)
       tip = enrichYaoTip(tip, xx)
       const sage = buildYaoSageLine(g.alias, row.lineIndex, classic, tip)
       const flow = joinYaoExplainFlow(classic, tip, sage)
@@ -462,6 +470,23 @@ function cleanYaoExplain(tip, posLabel, classicBody) {
   return t
 }
 
+/** 详解若以爻辞原文起头，去掉重复，避免「终日乾乾…终日乾乾…」 */
+function dropClassicEcho(tip, classic) {
+  let t = String(tip || '').trim()
+  const body = String(classic || '').replace(/[。．.]+$/, '').trim()
+  if (!t || !body) return t
+  const leads = [body]
+  if (body.indexOf('君子') === 0 && body.length > 4) leads.push(body.slice(2))
+  for (let i = 0; i < leads.length; i += 1) {
+    const lead = leads[i]
+    if (lead && t.indexOf(lead) === 0) {
+      t = t.slice(lead.length).replace(/^[，,：:\s]+/, '')
+      break
+    }
+  }
+  return t
+}
+
 /** @deprecated 兼容旧调用名 */
 function stripYaoExplainLead(tip, posLabel, classicBody) {
   return cleanYaoExplain(tip, posLabel, classicBody)
@@ -475,5 +500,6 @@ module.exports = {
   blocksForGua,
   PALACE_ORDER,
   PALACE_META,
-  STAGE
+  STAGE,
+  YAO_POS_HINT
 }

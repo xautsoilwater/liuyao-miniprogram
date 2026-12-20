@@ -7,6 +7,7 @@ const path = require('path')
 const root = path.join(__dirname, '..')
 const order = [
   '../data/bagua',
+  './gua64-yao-detail',
   '../data/guaci',
   './gua64-baihua',
   './gua64-xiaoxiang',
@@ -37,6 +38,7 @@ const fileOf = {
   './gua64-baihua': 'data/gua64-baihua.js',
   './gua64-xiaoxiang': 'data/gua64-xiaoxiang.js',
   './gua64-mojia': 'data/gua64-mojia.js',
+  './gua64-yao-detail': 'data/gua64-yao-detail.js',
   './gua64-xiangjie': 'data/gua64-xiangjie.js',
   './learning-boost': 'data/learning-boost.js',
   './learning-extra': 'data/learning-extra.js',

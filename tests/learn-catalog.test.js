@@ -78,6 +78,7 @@ function testGuaDianCatalog() {
     assert.ok(g.guaci, `${g.alias} 缺卦辞`)
     assert.strictEqual(g.yaoci.length, 6, `${g.alias} 爻辞不是六条`)
     assert.ok(g.nameWhy, `${g.alias} 缺取象释名`)
+    assert.ok((g.yaoRows || []).every((row) => row.explain && row.explain.length >= 120 && /所处位置/.test(row.explain) && /人生指导/.test(row.explain)), `${g.alias} 爻辞详解缺失`)
     assert.ok(g.palace, `${g.alias} 缺八宫`)
     assert.strictEqual(g.yaoRows.length, 6)
   })
