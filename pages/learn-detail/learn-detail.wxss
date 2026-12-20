@@ -233,10 +233,24 @@
   margin: 12rpx 0 0;
 }
 
-.gd-yao-text {
+.gd-yao-main {
   flex: 1;
+  min-width: 0;
+}
+
+.gd-yao-text {
   font-size: 26rpx;
   line-height: 1.7;
   letter-spacing: 0.04em;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.gd-yao-explain {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.75;
+  letter-spacing: 0.03em;
   color: var(--ink-soft);
+  text-align: justify;
 }

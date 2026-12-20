@@ -774,6 +774,7 @@ const GUA64_CI = {
 }
 
 const { GUA64_NAMES, PALACES } = require('./bagua')
+const { getYaoDetail } = require('./gua64-yao-detail')
 
 const PALACE_STEP = ['本宫', '一世', '二世', '三世', '四世', '五世', '游魂', '归魂']
 const PALACE_CHIP_ORDER = ['乾', '坎', '艮', '震', '巽', '离', '坤', '兑']
@@ -836,7 +837,8 @@ function listGuaDian() {
       yaoci,
       yaoRows: [5, 4, 3, 2, 1, 0].map((i) => ({
         yang: !!lines[i],
-        text: yaoci[i] || ''
+        text: yaoci[i] || '',
+        explain: getYaoDetail(alias, i) || ''
       })),
       palace: pal.palace,
       palaceWx: pal.palaceWx,

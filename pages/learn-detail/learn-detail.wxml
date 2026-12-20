@@ -78,7 +78,10 @@
         <view class="gd-why">{{item.nameWhy}}</view>
         <view class="gd-yao" wx:for="{{item.yaoRows}}" wx:for-item="yao" wx:key="text">
           <view class="yao-bar sm {{yao.yang ? 'yang' : 'yin'}}"></view>
-          <view class="gd-yao-text">{{yao.text}}</view>
+          <view class="gd-yao-main">
+            <view class="gd-yao-text">{{yao.text}}</view>
+            <view class="gd-yao-explain" wx:if="{{yao.explain}}">{{yao.explain}}</view>
+          </view>
         </view>
       </view>
     </view>

@@ -31,6 +31,25 @@ function testXiangjie() {
   assert.ok(qian.xiangExplain, '乾缺取象')
   const kun = getGuaXiangjie('坤')
   assert.ok(kun && kun.alias === '坤')
+  assert.strictEqual((qian.plainYao || []).length, 6, '乾详解不是六爻')
+  qian.plainYao.forEach((row) => {
+    assert.ok(row.tip && row.tip.length >= 100, `${row.posLabel} 爻辞解释过短`)
+    assert.match(row.tip, /所处位置/, `${row.posLabel} 缺少所处位置`)
+    assert.match(row.tip, /人生/, `${row.posLabel} 缺少人生指导`)
+    assert.doesNotMatch(row.tip, /对照眼下/, `${row.posLabel} 仍有套话`)
+  })
+  const { KING_WEN_ORDER } = require('../data/guaci')
+  const { getYaoDetail } = require('../data/gua64-yao-detail')
+  KING_WEN_ORDER.forEach((alias) => {
+    for (let i = 0; i < 6; i += 1) {
+      const tip = getYaoDetail(alias, i)
+      assert.ok(tip && tip.length >= 120, `${alias} 第${i + 1}爻详解过短`)
+      assert.match(tip, /辞意/, `${alias} 第${i + 1}爻缺少辞意`)
+      assert.match(tip, /所处位置/, `${alias} 第${i + 1}爻缺少所处位置`)
+      assert.match(tip, /人生指导/, `${alias} 第${i + 1}爻缺少人生指导`)
+      assert.doesNotMatch(tip, /对照眼下/, `${alias} 第${i + 1}爻仍有套话`)
+    }
+  })
 }
 
 function testPreviewShell() {

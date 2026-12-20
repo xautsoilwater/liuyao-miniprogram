@@ -2479,6 +2479,7 @@
         </div>
         <div class="gd-section-head">爻辞解释</div>
         <div class="plain-block">
+          <div class="plain-text yao-pos-intro">六爻自下而上，各有人生位置：初爻起步打基础，二爻站稳立信，三爻关口慎进退，四爻近核心留余地，五爻主事守正听劝，上爻收束知止。先对照自己现在处在哪一段，再读该爻的辞意与人生指导。</div>
           ${plainYao}
         </div>
         ${a.plainYili ? `<div class="plain-block"><div class="plain-label">义理提要</div><div class="plain-text">${a.plainYili}</div></div>` : ''}
@@ -2509,7 +2510,7 @@
       const open = guaDianUi.open === g.alias
       const rows = open
         ? `<div class="gd-why">${g.nameWhy}</div>${(g.yaoRows || []).map((yao) =>
-          `<div class="gd-yao"><i class="yao-bar sm ${yao.yang ? 'yang' : 'yin'}"></i><span>${yao.text}</span></div>`
+          `<div class="gd-yao"><i class="yao-bar sm ${yao.yang ? 'yang' : 'yin'}"></i><span><b>${yao.text}</b>${yao.explain ? '<br>' + yao.explain : ''}</span></div>`
         ).join('')}`
         : ''
       return `<div class="gd-card${open ? ' open' : ''}" data-gd-open="${g.alias}">
